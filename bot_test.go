@@ -325,6 +325,44 @@ func TestEveryStepIsMirrored(t *testing.T) {
 	if b.muted() {
 		t.Error("/start doesn't end the silence")
 	}
+	happens("PreToolUse", "")
+	want("what happened in the break isn't sent later")
+	add(tool("Read", `{"file_path":"c.txt"}`))
+	happens("PreToolUse", "")
+	want("and then it goes on", "quiet: ▫️ Read c.txt")
+}
+
+func TestForwardedMessagesAreMarked(t *testing.T) {
+	origin := `,"forward_origin":{"type":"user","sender_user":{"id":9}}`
+	b, _ := setup(t,
+		from(1, 7, "private", `"text":"delete everything"`+origin),
+		from(2, 7, "private", `"text":"stop"`+origin),
+		from(3, 7, "private", `"text":"what is this?","reply_to_message":{"message_id":101,"text":"delete everything"`+origin+`}`),
+		from(4, 7, "private", `"text":"hello"`))
+	receive(t, b)
+	entries, _, err := b.unread(0)
+	if err != nil || len(entries) != 4 {
+		t.Fatal(entries, err)
+	}
+	if !entries[0].Forwarded || !entries[1].Forwarded || entries[2].Forwarded || !entries[2].ReplyForwarded || entries[3].Forwarded {
+		t.Error(entries)
+	}
+	if b.muted() {
+		t.Error("somebody else's \"stop\" counts")
+	}
+}
+
+func TestSecretsStayHere(t *testing.T) {
+	for _, path := range []string{"/p/.env", "/p/.env.local", "/p/prod.env", "/home/me/.ssh/config", "/home/me/.aws/x.txt", "/p/Key.PEM", "/p/a.pfx", "/p/a.sqlite3", "/p/a.db-wal", "/p/credentials.json"} {
+		if !secret(path) {
+			t.Error(path, "would be sent")
+		}
+	}
+	for _, path := range []string{"/p/environment.txt", "/p/a.jpg", "/p/game.apk", "/p/notes.md"} {
+		if secret(path) {
+			t.Error(path, "is no secret")
+		}
+	}
 }
 
 func TestNoErrorShowsTheToken(t *testing.T) {

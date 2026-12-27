@@ -165,12 +165,21 @@ func (b *Bot) explain(err error) error {
 
 // Files with passwords or accounts never leave the laptop by mistake
 func secret(path string) bool {
-	name := strings.ToLower(filepath.Base(path))
-	if strings.HasPrefix(name, ".env") || strings.HasPrefix(name, "id_") {
-		return true
+	path = strings.ToLower(path)
+	name := filepath.Base(path)
+	for _, start := range []string{".env", "id_", "credentials", ".netrc", ".npmrc", ".pgpass", ".git-credentials", "inbox.jsonl"} {
+		if strings.HasPrefix(name, start) {
+			return true
+		}
+	}
+	for _, folder := range strings.Split(filepath.Dir(path), string(filepath.Separator)) {
+		switch folder {
+		case ".ssh", ".gnupg", ".aws", ".kube", ".docker", ".git":
+			return true
+		}
 	}
 	switch filepath.Ext(name) {
-	case ".keystore", ".jks", ".pem", ".key", ".p12", ".db":
+	case ".env", ".keystore", ".jks", ".pem", ".key", ".p12", ".pfx", ".kdbx", ".db", ".db-wal", ".db-shm", ".sqlite", ".sqlite3":
 		return true
 	}
 	return false
@@ -310,6 +319,9 @@ func (b *Bot) run(ctx context.Context) error {
 			return errors.New("The bot is already running")
 		}
 		defer held.Close()
+		if err := b.skip(); err != nil {
+			return err
+		}
 		var me struct {
 			Name string `json:"username"`
 		}

@@ -98,7 +98,18 @@ func (b *Bot) mute(on bool) error {
 	if on {
 		return os.WriteFile(path, nil, 0o600)
 	}
+	if err := b.skip(); err != nil {
+		return err
+	}
 	if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	return nil
+}
+
+// skip: what happened during a break stays on the laptop. An unknown chat begins at its end
+func (b *Bot) skip() error {
+	if err := os.Remove(filepath.Join(b.dir, "steps.json")); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
 	return nil

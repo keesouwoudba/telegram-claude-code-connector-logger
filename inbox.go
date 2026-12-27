@@ -47,7 +47,11 @@ type message struct {
 		Emoji string `json:"emoji"`
 	} `json:"sticker"`
 	ReplyTo *message `json:"reply_to_message"`
+	// Only there when somebody else has written it
+	Origin json.RawMessage `json:"forward_origin"`
 }
+
+func (m *message) forwarded() bool { return len(m.Origin) > 0 }
 
 type update struct {
 	ID      int64    `json:"update_id"`
@@ -66,6 +70,9 @@ type Entry struct {
 	ReplyTo string   `json:"reply_to,omitempty"`
 	Edited  bool     `json:"edited,omitempty"`
 	Problem string   `json:"problem,omitempty"`
+	// The text or the file comes from somebody else, so it's something to look at and no order
+	Forwarded      bool `json:"forwarded,omitempty"`
+	ReplyForwarded bool `json:"reply_to_forwarded,omitempty"`
 }
 
 // Bot receives what the allowed people write and keeps it in its folder
@@ -166,6 +173,9 @@ func (b *Bot) take(ctx context.Context, u update) error {
 		return nil
 	}
 	said := strings.ToLower(strings.Trim(m.Text, " .!\n"))
+	if m.forwarded() {
+		said = ""
+	}
 	if said == "stop" || said == "/stop" {
 		// Counts at once, and Claude gets the message too
 		if err := b.mute(true); err != nil {
@@ -181,12 +191,13 @@ func (b *Bot) take(ctx context.Context, u update) error {
 		}
 		return nil
 	}
-	e := Entry{Update: u.ID, Message: m.ID, Chat: m.Chat.ID, Time: time.Unix(m.Date, 0).Format(time.DateTime), Text: m.Text + m.Caption, Edited: u.Edited != nil}
+	e := Entry{Update: u.ID, Message: m.ID, Chat: m.Chat.ID, Time: time.Unix(m.Date, 0).Format(time.DateTime), Text: m.Text + m.Caption, Edited: u.Edited != nil, Forwarded: m.forwarded()}
 	if m.Sticker != nil {
 		e.Text = "(sticker " + m.Sticker.Emoji + ")"
 	}
 	if m.ReplyTo != nil {
 		e.ReplyTo = m.ReplyTo.Text + m.ReplyTo.Caption
+		e.ReplyForwarded = m.ReplyTo.forwarded()
 	}
 	if folder, file := m.file(); file != nil {
 		path, err := b.save(ctx, m, folder, file)

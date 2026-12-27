@@ -22,7 +22,7 @@ go build -o bot .
 
 Then:
 
-1. In Telegram, write to **@BotFather**, send `/newbot` and copy the token. Write to **@userinfobot** to see your own number.
+1. Make a **new bot for every project**: in Telegram, write to **@BotFather**, send `/newbot`, name it after the project and copy the token. Write to **@userinfobot** to see your own number.
 2. Make a file `.env` in the `telegram` folder (or in the main folder of the project):
 
    ```
@@ -49,7 +49,7 @@ Or tell Claude in that project: "Read telegram/AGENTS.md and set it up."
 | `./bot wait` | waits for your next messages, prints them and ends. Claude uses this |
 | `./logger.sh setup` | shows the hooks for a project |
 
-Writing `stop` in Telegram pauses everything it sends, `/start` goes on. After restarting the computer, start it again with `./bot`.
+Writing `stop` in Telegram pauses everything it sends, `/start` goes on. What happened in between isn't sent later. After restarting the computer, start it again with `./bot`.
 
 ## Get a new version
 
@@ -69,9 +69,16 @@ Git always works with the nearest `.git` folder, going upwards.
 - After cloning, `telegram` has its own `.git`. `git pull`, `git commit` and so on inside of it only touch this program, never the project around it.
 - The project would see `telegram` as a foreign repository and only save a link to it, without the files. The line `telegram/` in the project's `.gitignore` prevents that.
 
+## One bot for each project
+
+Telegram gives each message to only one running copy. If two projects share a token, your messages land in one or the other by chance. So:
+
+- Every project gets its own bot and its own token, in its own `.env`. Then each project is also its own chat in Telegram.
+- Delete bots you don't use any more. A forgotten token is a key that still works. In **@BotFather**: `/mybots` shows all your bots, `/deletebot` removes one for good.
+- If a token was ever seen by somebody else, or stood in a chat or in git: `/revoke` in @BotFather makes a new one and the old one stops working. Put the new one into `.env` and start the bot again.
+
 ## Good to know
 
-- One bot belongs to one running copy: Telegram gives each message to only one of them. For two projects at the same time make a second bot with @BotFather, otherwise stop one before you start the other.
 - One copy follows one chat at a time. With two Claude chats in the same project some steps can be skipped.
 - `.env`, your messages, received files and the log stay on your computer, see `.gitignore`. The bot refuses to send files that look like passwords or keys.
 - What Claude writes goes through Telegram's servers. Don't use it for work that may not leave your computer.
