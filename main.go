@@ -190,12 +190,16 @@ func (b *Bot) sendAll(ctx context.Context, files []string, text string, original
 		return errors.New("Which files?")
 	}
 	for _, file := range files {
-		// A link may have a harmless name
-		real, err := filepath.EvalSymlinks(file)
+		// The folder counts too, and a link may have a harmless name
+		whole, err := filepath.Abs(file)
 		if err != nil {
 			return err
 		}
-		if secret(file) || secret(real) {
+		real, err := filepath.EvalSymlinks(whole)
+		if err != nil {
+			return err
+		}
+		if secret(whole) || secret(real) {
 			return fmt.Errorf("%s may hold secrets and is not sent", file)
 		}
 	}

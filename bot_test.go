@@ -352,6 +352,19 @@ func TestForwardedMessagesAreMarked(t *testing.T) {
 	}
 }
 
+func TestTheFolderCountsEvenFromInside(t *testing.T) {
+	b, s := setup(t)
+	folder := filepath.Join(t.TempDir(), ".kube")
+	if err := os.Mkdir(folder, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	os.WriteFile(filepath.Join(folder, "config"), []byte("something"), 0o600)
+	t.Chdir(folder)
+	if err := b.sendAll(context.Background(), []string{"config"}, "", false); err == nil || len(s.calls) != 0 {
+		t.Error("it was sent", s.calls)
+	}
+}
+
 func TestSecretsStayHere(t *testing.T) {
 	for _, path := range []string{"/p/.env", "/p/.env.local", "/p/prod.env", "/home/me/.ssh/config", "/home/me/.aws/x.txt", "/p/Key.PEM", "/p/a.pfx", "/p/a.sqlite3", "/p/a.db-wal", "/p/credentials.json"} {
 		if !secret(path) {
