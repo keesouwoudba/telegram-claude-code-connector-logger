@@ -1,0 +1,10 @@
+# The program and everything private: messages, files and the log
+/bot
+/files-from-user/
+/inbox.jsonl
+/read.txt
+/steps.json
+/muted
+/bot.log
+/*.lock
+.env
