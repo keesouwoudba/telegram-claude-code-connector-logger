@@ -240,6 +240,20 @@ func TestTheTerminalIsMirrored(t *testing.T) {
 	}
 }
 
+func TestQuestionsGetTheAlarm(t *testing.T) {
+	for answer, want := range map[string]string{
+		"It is blue.\n\nMay I push it?":   alarm + "\nIt is blue.\n\nMay I push it?",
+		"**May I push it?**\n":            alarm + "\n**May I push it?**\n",
+		alarm + "\nMay I push it?":        alarm + "\nMay I push it?",
+		"Why blue? Because you wanted it.": "Why blue? Because you wanted it.",
+		"":                                "",
+	} {
+		if got := urgent(answer); got != want {
+			t.Errorf("%q instead of %q", got, want)
+		}
+	}
+}
+
 func TestEveryStepIsMirrored(t *testing.T) {
 	b, s := setup(t)
 	record := filepath.Join(t.TempDir(), "chat.jsonl")

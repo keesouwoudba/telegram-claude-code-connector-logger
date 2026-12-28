@@ -59,9 +59,19 @@ func (b *Bot) mirror(ctx context.Context, in io.Reader) error {
 			return b.tell(ctx, "💻 "+e.Prompt, false)
 		}
 	case "Stop":
-		return b.tell(ctx, e.Answer, false)
+		return b.tell(ctx, urgent(e.Answer), false)
 	}
 	return nil
+}
+
+const alarm = "🚨🚨🚨"
+
+// urgent puts the alarm on top of an answer that ends with a question: Claude waits for the user then
+func urgent(answer string) string {
+	if strings.HasSuffix(strings.TrimRight(answer, " \n\t*_`)\"”"), "?") && !strings.Contains(answer, alarm) {
+		return alarm + "\n" + answer
+	}
+	return answer
 }
 
 func (b *Bot) tell(ctx context.Context, text string, quiet bool) error {

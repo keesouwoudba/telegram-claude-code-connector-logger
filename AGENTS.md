@@ -52,6 +52,8 @@ it. `/start` from the user ends it.
 - ❄️❄️❄️❄️❄️❄️ as the first and the last line: an answer to something the user asked in Telegram. Nothing else gets it.
 - 🚨🚨🚨 at the start: you need the user (a command to run, an approval, a question you can't go on without). Say exactly what to do.
   Nothing else gets it. When an answer also needs something from the user, the 🚨🚨🚨 comes right after the first ❄️ line.
+  This also counts for your final answers in the terminal, because they are mirrored: begin them with 🚨🚨🚨 when they need something.
+  The bot adds it by itself only when an answer ends with a question.
 
 ## Safety
 
