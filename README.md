@@ -51,6 +51,11 @@ Or tell Claude in that project: "Read telegram/AGENTS.md and set it up."
 
 Writing `stop` in Telegram pauses everything it sends, `/start` goes on. What happened in between isn't sent later. After restarting the computer, start it again with `./bot`.
 
+Two signs show you at once what a message is:
+
+- 🚨🚨🚨 Claude needs you: a command to run, an approval, or a question it can't go on without.
+- ❄️❄️❄️❄️❄️❄️ at the top and the bottom: the answer to something you asked here.
+
 ## Get a new version
 
 ```bash

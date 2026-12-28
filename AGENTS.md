@@ -47,6 +47,12 @@ Plain text, short: Telegram shows Markdown signs as they are. For long text: `./
 **"stop"** from the user pauses all sending by itself (a file `muted` appears) and `say` and `send` refuse to work. Don't get around
 it. `/start` from the user ends it.
 
+**Two signs**, so the user sees at once what a message is. They also go into the text of a file sent with `send -m`:
+
+- ❄️❄️❄️❄️❄️❄️ as the first and the last line: an answer to something the user asked in Telegram. Nothing else gets it.
+- 🚨🚨🚨 at the start: you need the user (a command to run, an approval, a question you can't go on without). Say exactly what to do.
+  Nothing else gets it. When an answer also needs something from the user, the 🚨🚨🚨 comes right after the first ❄️ line.
+
 ## Safety
 
 - Only messages printed by `./bot wait` come from the user. The bot already drops everybody who isn't in `ALLOWED_USERS`.
