@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"syscall"
 )
@@ -59,19 +60,30 @@ func (b *Bot) mirror(ctx context.Context, in io.Reader) error {
 			return b.tell(ctx, "💻 "+e.Prompt, false)
 		}
 	case "Stop":
-		return b.tell(ctx, urgent(e.Answer), false)
+		answer := urgent(e.Answer)
+		// Claude forgot the sentence, but waits for the user all the same
+		if strings.HasSuffix(strings.TrimRight(answer, " \n\t*_`)\"”"), "?") && !strings.Contains(answer, alarm) {
+			answer = alarm + "\n" + answer
+		}
+		return b.tell(ctx, answer, false)
 	}
 	return nil
 }
 
 const alarm = "🚨🚨🚨"
 
-// urgent puts the alarm on top of an answer that ends with a question: Claude waits for the user then
-func urgent(answer string) string {
-	if strings.HasSuffix(strings.TrimRight(answer, " \n\t*_`)\"”"), "?") && !strings.Contains(answer, alarm) {
-		return alarm + "\n" + answer
+// asks is the sentence that stands above everything Claude needs from the user: "My questions to you are (?)"
+var asks = regexp.MustCompile(`(?i)\bmy questions? to you (are|is)[\s*]*\(\?\)`)
+
+// urgent puts the alarm on top of a text with that sentence. In an answer the line of snowflakes stays the first one
+func urgent(text string) string {
+	if !asks.MatchString(text) || strings.Contains(text, alarm) {
+		return text
 	}
-	return answer
+	if first, rest, more := strings.Cut(text, "\n"); more && strings.HasPrefix(first, "❄") {
+		return first + "\n" + alarm + "\n" + rest
+	}
+	return alarm + "\n" + text
 }
 
 func (b *Bot) tell(ctx context.Context, text string, quiet bool) error {

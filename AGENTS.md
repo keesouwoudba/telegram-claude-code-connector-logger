@@ -50,10 +50,17 @@ it. `/start` from the user ends it.
 **Two signs**, so the user sees at once what a message is. They also go into the text of a file sent with `send -m`:
 
 - ❄️❄️❄️❄️❄️❄️ as the first and the last line: an answer to something the user asked in Telegram. Nothing else gets it.
-- 🚨🚨🚨 at the start: you need the user (a command to run, an approval, a question you can't go on without). Say exactly what to do.
-  Nothing else gets it. When an answer also needs something from the user, the 🚨🚨🚨 comes right after the first ❄️ line.
-  This also counts for your final answers in the terminal, because they are mirrored: begin them with 🚨🚨🚨 when they need something.
-  The bot adds it by itself only when an answer ends with a question.
+- 🚨🚨🚨 at the start: you need the user (a command to run, an approval, a question you can't go on without). Nothing else gets it.
+
+**The bot adds the 🚨🚨🚨 by itself** when a text contains this sentence, in small or capital letters:
+
+> My questions to you are (?)
+
+So whenever you need anything from the user, write this sentence on its own line, and under it a numbered list that says exactly what to
+do or decide. The `(?)` belongs to it, so the same words in a normal text don't count. It works in `say`, in the text of `send -m`, and in
+your final answers in the terminal, because they are mirrored. Don't write the 🚨 yourself. Only use the sentence while the user is
+remote: the bot is running and there is no file `muted`. Never write it when you need nothing.
+A final answer that ends with a question gets the signs even without the sentence, in case you forget it.
 
 ## Safety
 

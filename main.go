@@ -103,7 +103,7 @@ func command(args []string) error {
 		if strings.TrimSpace(text) == "" {
 			return errors.New("There is nothing to say")
 		}
-		return b.explain(b.api.say(ctx, allowed[0], text))
+		return b.explain(b.api.say(ctx, allowed[0], urgent(text)))
 	}
 	flags := flag.NewFlagSet("send", flag.ContinueOnError)
 	text := flags.String("m", "", "a text under the first file")
@@ -111,7 +111,7 @@ func command(args []string) error {
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
-	return b.explain(b.sendAll(ctx, flags.Args(), *text, *original))
+	return b.explain(b.sendAll(ctx, flags.Args(), urgent(*text), *original))
 }
 
 // settings reads the first of these files that exists

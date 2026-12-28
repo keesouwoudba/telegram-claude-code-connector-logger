@@ -241,16 +241,27 @@ func TestTheTerminalIsMirrored(t *testing.T) {
 }
 
 func TestQuestionsGetTheAlarm(t *testing.T) {
-	for answer, want := range map[string]string{
-		"It is blue.\n\nMay I push it?":   alarm + "\nIt is blue.\n\nMay I push it?",
-		"**May I push it?**\n":            alarm + "\n**May I push it?**\n",
-		alarm + "\nMay I push it?":        alarm + "\nMay I push it?",
-		"Why blue? Because you wanted it.": "Why blue? Because you wanted it.",
-		"":                                "",
+	for _, one := range [][2]string{
+		{"Blue.\nMy questions to you are (?)\n1. Push it", alarm + "\nBlue.\nMy questions to you are (?)\n1. Push it"},
+		{"**MY QUESTION TO YOU IS** (?)\nPush it", alarm + "\n**MY QUESTION TO YOU IS** (?)\nPush it"},
+		{"❄️❄️\nBlue.\nmy questions to you are (?)\n❄️❄️", "❄️❄️\n" + alarm + "\nBlue.\nmy questions to you are (?)\n❄️❄️"},
+		{alarm + "\nMy questions to you are (?)", alarm + "\nMy questions to you are (?)"},
+		{"My questions to you are answered (?)", "My questions to you are answered (?)"},
+		{"", ""},
 	} {
-		if got := urgent(answer); got != want {
-			t.Errorf("%q instead of %q", got, want)
+		if got := urgent(one[0]); got != one[1] {
+			t.Errorf("%q instead of %q", got, one[1])
 		}
+	}
+	// Without the sentence only a final answer that ends with a question gets it
+	b, s := setup(t)
+	for _, answer := range []string{"May I push it?", "Why blue? You wanted it."} {
+		if err := b.mirror(context.Background(), strings.NewReader(fmt.Sprintf(`{"hook_event_name":"Stop","last_assistant_message":%q}`, answer))); err != nil {
+			t.Error(err)
+		}
+	}
+	if s.called(alarm) != 1 || s.called("sendMessage") != 2 {
+		t.Error(s.calls)
 	}
 }
 
