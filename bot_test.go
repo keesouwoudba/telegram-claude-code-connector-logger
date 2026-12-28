@@ -361,6 +361,18 @@ func TestEveryStepIsMirrored(t *testing.T) {
 	want("and then it goes on", "quiet: ▫️ Read c.txt")
 }
 
+func TestStopInASentence(t *testing.T) {
+	for said, silent := range map[string]bool{
+		"stop": true, "/stop": true, "you may stop the telegram messaging": true, "please stop sending here": true,
+		"don't stop sending": false, "do not stop the messages": false, "stop the server": false, "why did you stop sending?": false,
+		"when i say stop you will stop sending here": false,
+	} {
+		if wantsSilence(said) != silent {
+			t.Errorf("%q: %v", said, !silent)
+		}
+	}
+}
+
 func TestForwardedMessagesAreMarked(t *testing.T) {
 	origin := `,"forward_origin":{"type":"user","sender_user":{"id":9}}`
 	b, _ := setup(t,

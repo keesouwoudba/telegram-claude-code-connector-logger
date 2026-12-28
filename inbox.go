@@ -162,6 +162,29 @@ func (b *Bot) next() (int64, error) {
 	}
 }
 
+// wantsSilence: "stop" alone, or a short sentence about stopping the messages, like "you may stop the telegram messaging".
+// A question, or "don't stop sending", is left to Claude
+func wantsSilence(said string) bool {
+	if said == "stop" || said == "/stop" {
+		return true
+	}
+	words := strings.Fields(said)
+	if len(words) > 9 || !slices.Contains(words, "stop") || strings.ContainsAny(said, "?'’") {
+		return false
+	}
+	for _, no := range []string{"not", "dont", "never", "why", "when", "if", "how"} {
+		if slices.Contains(words, no) {
+			return false
+		}
+	}
+	for _, about := range []string{"telegram", "messag", "sending", "writing"} {
+		if strings.Contains(said, about) {
+			return true
+		}
+	}
+	return false
+}
+
 func (b *Bot) take(ctx context.Context, u update) error {
 	m := u.Message
 	if m == nil {
@@ -176,7 +199,7 @@ func (b *Bot) take(ctx context.Context, u update) error {
 	if m.forwarded() {
 		said = ""
 	}
-	if said == "stop" || said == "/stop" {
+	if wantsSilence(said) {
 		// Counts at once, and Claude gets the message too
 		if err := b.mute(true); err != nil {
 			return err

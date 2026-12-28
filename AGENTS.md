@@ -44,8 +44,9 @@ Plain text, short: Telegram shows Markdown signs as they are. For long text: `./
 
 **Files:** `./bot send -m "what it is" file`. Add `-f` for full quality. Files that look like secrets are refused, leave it at that.
 
-**"stop"** from the user pauses all sending by itself (a file `muted` appears) and `say` and `send` refuse to work. Don't get around
-it. `/start` from the user ends it.
+**"stop"** from the user, also in a short sentence like "you may stop the telegram messaging", pauses all sending by itself (a file
+`muted` appears) and `say` and `send` refuse to work. Don't get around it. If the user asks for silence in other words, create the
+empty file `muted` yourself. `/start` from the user ends it.
 
 **Two signs**, so the user sees at once what a message is. They also go into the text of a file sent with `send -m`:
 
