@@ -52,15 +52,21 @@ it. `/start` from the user ends it.
 - ❄️❄️❄️❄️❄️❄️ as the first and the last line: an answer to something the user asked in Telegram. Nothing else gets it.
 - 🚨🚨🚨 at the start: you need the user (a command to run, an approval, a question you can't go on without). Nothing else gets it.
 
-**The bot adds the 🚨🚨🚨 by itself** when a text contains this sentence, in small or capital letters:
+**The bot adds both by itself** when a text contains one of these sentences, in small or capital letters. Don't write the signs yourself.
+
+> My reply to you is (!)
+
+First line of every answer to a message from Telegram, and nowhere else. The bot wraps the whole text in ❄️.
 
 > My questions to you are (?)
 
-So whenever you need anything from the user, write this sentence on its own line, and under it a numbered list that says exactly what to
-do or decide. The `(?)` belongs to it, so the same words in a normal text don't count. It works in `say`, in the text of `send -m`, and in
-your final answers in the terminal, because they are mirrored. Don't write the 🚨 yourself. Only use the sentence while the user is
-remote: the bot is running and there is no file `muted`. Never write it when you need nothing.
-A final answer that ends with a question gets the signs even without the sentence, in case you forget it.
+Whenever you need anything from the user: this sentence on its own line, and under it a numbered list that says exactly what to do or
+decide. The bot puts 🚨🚨🚨 on top. Never write it when you need nothing.
+
+An answer that also needs something has both sentences. The `(!)` and `(?)` belong to them, so the same words in a normal text don't
+count. It works in `say`, in the text of `send -m`, and in your final answers in the terminal, because they are mirrored. Only use the
+sentences while the user is remote: the bot is running and there is no file `muted`.
+A final answer that ends with a question gets the 🚨🚨🚨 even without its sentence, in case you forget it.
 
 ## Safety
 

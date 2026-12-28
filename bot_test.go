@@ -240,16 +240,20 @@ func TestTheTerminalIsMirrored(t *testing.T) {
 	}
 }
 
-func TestQuestionsGetTheAlarm(t *testing.T) {
+func TestSentencesBringTheSigns(t *testing.T) {
 	for _, one := range [][2]string{
 		{"Blue.\nMy questions to you are (?)\n1. Push it", alarm + "\nBlue.\nMy questions to you are (?)\n1. Push it"},
 		{"**MY QUESTION TO YOU IS** (?)\nPush it", alarm + "\n**MY QUESTION TO YOU IS** (?)\nPush it"},
 		{"❄️❄️\nBlue.\nmy questions to you are (?)\n❄️❄️", "❄️❄️\n" + alarm + "\nBlue.\nmy questions to you are (?)\n❄️❄️"},
 		{alarm + "\nMy questions to you are (?)", alarm + "\nMy questions to you are (?)"},
 		{"My questions to you are answered (?)", "My questions to you are answered (?)"},
+		{"My reply to you is (!)\nIt is blue.\n", snow + "\nMy reply to you is (!)\nIt is blue.\n" + snow},
+		{"**my REPLY to you is (!)**\nBlue.\nMy question to you is (?)\nGreen?", snow + "\n" + alarm + "\n**my REPLY to you is (!)**\nBlue.\nMy question to you is (?)\nGreen?\n" + snow},
+		{snow + "\nMy reply to you is (!)\nBlue.\n" + snow, snow + "\nMy reply to you is (!)\nBlue.\n" + snow},
+		{"My reply to you is blue!", "My reply to you is blue!"},
 		{"", ""},
 	} {
-		if got := urgent(one[0]); got != one[1] {
+		if got := signs(one[0]); got != one[1] {
 			t.Errorf("%q instead of %q", got, one[1])
 		}
 	}

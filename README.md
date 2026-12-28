@@ -54,7 +54,7 @@ Writing `stop` in Telegram pauses everything it sends, `/start` goes on. What ha
 Two signs show you at once what a message is:
 
 - 🚨🚨🚨 Claude needs you: a command to run, an approval, or a question it can't go on without. The bot adds the signs by itself when a text contains the sentence `My questions to you are (?)`, in small or capital letters. Under it stands what Claude needs.
-- ❄️❄️❄️❄️❄️❄️ at the top and the bottom: the answer to something you asked here.
+- ❄️❄️❄️❄️❄️❄️ at the top and the bottom: the answer to something you asked here. The sentence for this one is `My reply to you is (!)`.
 
 ## Get a new version
 
