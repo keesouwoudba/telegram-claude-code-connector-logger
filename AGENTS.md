@@ -10,7 +10,7 @@ Do only what is missing. `./bot status` says whether it already runs.
 
 1. This folder was made with `git clone` and has its own `.git`. In an empty folder inside a project `git pull` would pull the
    project instead. `telegram/` stands in the project's `.gitignore`, so the two repositories don't mix.
-2. The program exists: `go build -o bot .` in this folder.
+2. The program exists: `go build -o bot .` in this folder (needs Go 1.27 or newer).
 3. `.env` exists, here or one folder up, with `TELEGRAM_BOT_TOKEN` and `ALLOWED_USERS`. The user fills it in. Never print it, never
    ask for the token in the chat, never commit it. To check it, look only at the names: `cut -d= -f1 .env`.
    Tell the user, before they fill it in:
@@ -79,7 +79,9 @@ A final answer that ends with a question gets the 🚨🚨🚨 even without its 
 
 ## Changing this program
 
-- It has its own repository. Run git here only for this program, and commit project files only from the project.
+- It has its own repository: `https://github.com/keesouwoudba/telegram-claude-code-connector-logger`. Run git here only for this
+  program, and commit project files only from the project.
+- Never commit `bot` to git.
 - Go without other packages. `go test ./...` has to pass, it uses a pretended Telegram.
 - After a change: `./bot stop`, `go build -o bot .`, `./bot`.
 
