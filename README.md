@@ -14,7 +14,7 @@ Made and tried on Linux. It needs [Go](https://go.dev/dl/) 1.27 or newer, and gi
 Run this in the main folder of the project:
 
 ```bash
-git clone https://github.com/keesouwoudba/claude-telegram-logger.git telegram
+git clone https://github.com/keesouwoudba/telegram-claude-code-connector-logger.git telegram
 echo "telegram/" >> .gitignore
 cd telegram
 go build -o bot .
